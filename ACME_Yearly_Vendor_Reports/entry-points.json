@@ -4,7 +4,16 @@
     {
       "filePath": "Main.xaml",
       "uniqueId": "2810fde0-90f6-49b3-9ea5-27386e5dccc4",
-      "type": "process"
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_NotifyEmail": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
     }
   ]
 }

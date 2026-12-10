@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Label",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "sLsKm4WTTka5ZiGqY9Pzog",
+  "Reference": "L7rS84whrESXuaVIClUcAg/sLsKm4WTTka5ZiGqY9Pzog",
+  "ParentRef": "L7rS84whrESXuaVIClUcAg/QIZ_Aie7gEq_gdRPf6QFkw",
+  "Created": "2026-12-10T16:55:29.6467614Z",
+  "Updated": "2026-12-10T16:55:29.6467614Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=24.10.19.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.9.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}
