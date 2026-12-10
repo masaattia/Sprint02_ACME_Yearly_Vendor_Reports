@@ -1,0 +1,6 @@
+{
+  "Name": "ACME_Yearly_Vendor_Reports",
+  "ProjectType": "Process",
+  "Description": "Sprint02_ACME_Yearly_Vendor_Reports",
+  "MainFile": "Main.xaml"
+}

@@ -1,0 +1,13 @@
+﻿{
+  "Name": "Actions",
+  "Type": "Element",
+  "Id": "rrtOec-l4EGSlNMuINIAFw",
+  "Reference": "L7rS84whrESXuaVIClUcAg/rrtOec-l4EGSlNMuINIAFw",
+  "ParentRef": "L7rS84whrESXuaVIClUcAg/_M9_BSFdekKAl1Czk_eiDw",
+  "Created": "2026-12-10T07:29:30.0665532Z",
+  "Updated": "2026-12-10T07:29:30.0665532Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=24.10.19.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.9.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

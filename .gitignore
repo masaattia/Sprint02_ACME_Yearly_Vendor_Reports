@@ -1,0 +1,14 @@
+# UiPath Studio local caches, IDE state, and build artifacts
+**/.local/
+**/.tmh/
+**/.storage/
+**/.entities/
+**/.settings/
+**/.project/
+**/.screenshots/
+**/.templates/
+*.nupkg
+*.rar
+*.zip
+AGENTS.md
+CLAUDE.md
