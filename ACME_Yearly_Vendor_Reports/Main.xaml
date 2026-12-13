@@ -102,7 +102,7 @@
       <Variable x:TypeArguments="sd:DataTable" Name="dtOpenWI4"/>
       <Variable x:TypeArguments="sd:DataTable" Name="dtWorkItems"/>
       <Variable x:TypeArguments="x:String" Name="acmPassword"/>
-      <Variable x:TypeArguments="x:String" Default="[&quot;Abdelmonem5hatem@gmail.com&quot;]" Name="acmEmail"/>
+      <Variable x:TypeArguments="x:String" Name="acmEmail"/>
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -117,6 +117,22 @@
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
     </ui:LogMessage>
+    <Assign DisplayName="Read ACME account email from local environment">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[acmEmail]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_EMAIL")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read ACME password from local environment">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[acmPassword]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_PASSWORD")]</InArgument>
+      </Assign.Value>
+    </Assign>
     <TryCatch DisplayName="Try Catch" sap:VirtualizedContainerService.HintSize="486.4,1628.8" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
