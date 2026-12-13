@@ -116,11 +116,17 @@
                 <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl id='reportYear' tag='SELECT' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" SearchSteps="Selector" Version="V4" Visibility="Interactive"/>
               </uix:NSelectItem.Target>
             </uix:NSelectItem>
-            <uix:NTypeInto DisplayName="Set full path on report file input" Text="[in_YearlyFilePath]" ScopeIdentifier="a1b2c3d4-1111-2222-3333-444455556666" Version="V4" ActivateBefore="True" EmptyFieldMode="SingleLine">
-              <uix:NTypeInto.Target>
-                <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl id='my-file-selector' tag='INPUT' type='file' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" SearchSteps="Selector" Version="V4" Visibility="Interactive"/>
-              </uix:NTypeInto.Target>
-            </uix:NTypeInto>
+            <uix:NBrowserFilePickerScope DisplayName="Provide the workbook to ACME file picker" SingleFilePath="[in_YearlyFilePath]" Mode="SingleFile" WaitForDialogToAppearTimeout="10">
+              <uix:NBrowserFilePickerScope.Body>
+                <Sequence DisplayName="Open ACME file picker">
+                  <uix:NClick DisplayName="Open Select Report File picker" ScopeIdentifier="a1b2c3d4-1111-2222-3333-444455556666" Version="V4">
+                    <uix:NClick.Target>
+                      <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='LABEL' for='my-file-selector' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" SearchSteps="Selector" Version="V4" Visibility="Interactive"/>
+                    </uix:NClick.Target>
+                  </uix:NClick>
+                </Sequence>
+              </uix:NBrowserFilePickerScope.Body>
+            </uix:NBrowserFilePickerScope>
             <uix:NClick DisplayName="Upload yearly report" ScopeIdentifier="a1b2c3d4-1111-2222-3333-444455556666" Version="V4">
               <uix:NClick.Target>
                 <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl id='buttonUpload' tag='BUTTON' type='button' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" SearchSteps="Selector" Version="V4" Visibility="Interactive"/>
