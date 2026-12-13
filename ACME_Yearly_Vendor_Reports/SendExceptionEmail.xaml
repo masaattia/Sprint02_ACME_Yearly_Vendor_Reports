@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" x:Class="SendExceptionEmail">
+  <x:Members>
+    <x:Property Name="in_To" Type="InArgument(x:String)"/>
+    <x:Property Name="in_Subject" Type="InArgument(x:String)"/>
+    <x:Property Name="in_Body" Type="InArgument(x:String)"/>
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null/>
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>System.Linq.Expressions</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>System.Reflection</x:String>
+      <x:String>System.ComponentModel</x:String>
+      <x:String>System.Xml.Serialization</x:String>
+      <x:String>System.Activities.Runtime.Collections</x:String>
+      <x:String>System.Numerics</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+      <AssemblyReference>PresentationCore</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Security.Permissions</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.ServiceModel</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+      <AssemblyReference>System.Linq.Expressions</AssemblyReference>
+      <AssemblyReference>System.Private.DataContractSerialization</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Formatters</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Primitives</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>System.Data.SqlClient</AssemblyReference>
+      <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Send exception email" sap2010:Annotation.AnnotationText="Sends exception notifications through SMTP. Host, sender and password are read from local ACME_SMTP_* environment variables and are never stored in workflows.">
+    <If DisplayName="Require exception recipient" Condition="[String.IsNullOrWhiteSpace(in_To)]">
+      <If.Then>
+        <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Exception notification recipient is required.&quot;)]"/>
+      </If.Then>
+    </If>
+    <If DisplayName="Require configured SMTP settings" Condition="[String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_HOST&quot;)) OrElse String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_FROM&quot;)) OrElse String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_PASSWORD&quot;))]">
+      <If.Then>
+        <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Configure ACME_SMTP_HOST, ACME_SMTP_FROM and ACME_SMTP_PASSWORD locally before sending exception emails.&quot;)]"/>
+      </If.Then>
+    </If>
+    <ui:InvokeCode DisplayName="Send the configured notification using TLS" Code="Dim smtpHost = Environment.GetEnvironmentVariable(&quot;ACME_SMTP_HOST&quot;)&#10;Dim fromAddress = Environment.GetEnvironmentVariable(&quot;ACME_SMTP_FROM&quot;)&#10;Dim password = Environment.GetEnvironmentVariable(&quot;ACME_SMTP_PASSWORD&quot;)&#10;Dim port As Integer = 587&#10;Integer.TryParse(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_PORT&quot;), port)&#10;Using message As New System.Net.Mail.MailMessage(fromAddress, recipient, subject, body)&#10;    Using client As New System.Net.Mail.SmtpClient(smtpHost, port)&#10;        client.EnableSsl = True&#10;        client.Credentials = New System.Net.NetworkCredential(fromAddress, password)&#10;        client.Send(message)&#10;    End Using&#10;End Using">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="recipient">[in_To]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="subject">[in_Subject]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="body">[in_Body]</InArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+  </Sequence>
+</Activity>
