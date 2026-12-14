@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" x:Class="MergeReports">
+<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="MergeReports">
   <x:Members>
     <x:Property Name="in_ReportsFolder" Type="InArgument(x:String)"/>
     <x:Property Name="in_TaxID" Type="InArgument(x:String)"/>
@@ -43,7 +43,11 @@
       <x:String>System.Xml.Serialization</x:String>
       <x:String>System.Activities.Runtime.Collections</x:String>
       <x:String>System.Numerics</x:String>
-      <x:String>Microsoft.VisualBasic.FileIO</x:String>
+      <x:String>UiPath.Excel</x:String>
+      <x:String>UiPath.Excel.Activities</x:String>
+      <x:String>UiPath.CSV</x:String>
+      <x:String>UiPath.CSV.Activities</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -94,50 +98,98 @@
       <AssemblyReference>System.Private.Xml</AssemblyReference>
       <AssemblyReference>System.Data.SqlClient</AssemblyReference>
       <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
-      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>UiPath.Excel</AssemblyReference>
       <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Merge monthly vendor reports" sap2010:Annotation.AnnotationText="Merges the available monthly CSV files without UI, verifies matching headers and writes one header row to a new XLSX workbook. Missing months are skipped. No reports raises a business exception.">
+  <Sequence DisplayName="Merge monthly vendor reports" sap2010:Annotation.AnnotationText="Merges the available monthly CSV files without UI and writes one header row to a new XLSX workbook (Yearly-Report-[Year]-[TaxID].xlsx). Missing months are skipped. No reports raises a BusinessRuleException.">
     <Sequence.Variables>
       <Variable Name="dtMerged" x:TypeArguments="sd:DataTable"/>
-      <Variable Name="dtSaved" x:TypeArguments="sd:DataTable"/>
-      <Variable Name="temporaryFile" x:TypeArguments="x:String"/>
+      <Variable Name="dtMonth" x:TypeArguments="sd:DataTable"/>
+      <Variable Name="intReportCount" x:TypeArguments="x:Int32" Default="0"/>
+      <Variable Name="strOutputDir" x:TypeArguments="x:String"/>
     </Sequence.Variables>
-    <ui:InvokeCode DisplayName="Parse available months in calendar order and verify headers" Code="If String.IsNullOrWhiteSpace(taxId) OrElse Not System.Text.RegularExpressions.Regex.IsMatch(taxId, &quot;^[A-Za-z0-9-]+$&quot;) Then Throw New ArgumentException(&quot;Tax ID contains invalid filename characters.&quot;)&#10;Dim yearNumber As Integer&#10;If Not Integer.TryParse(year, yearNumber) OrElse yearNumber &lt; 1900 OrElse yearNumber &gt; 9999 Then Throw New ArgumentException(&quot;A four digit report year is required.&quot;)&#10;If Not Directory.Exists(folder) Then Throw New DirectoryNotFoundException(&quot;Monthly reports folder does not exist.&quot;)&#10;merged = New DataTable(&quot;YearlyReport&quot;)&#10;Dim reportCount As Integer = 0&#10;For month As Integer = 1 To 12&#10;    Dim source = Path.Combine(folder, &quot;Report-&quot; &amp; taxId &amp; &quot;-&quot; &amp; month.ToString(System.Globalization.CultureInfo.InvariantCulture) &amp; &quot;.csv&quot;)&#10;    If Not File.Exists(source) Then Continue For&#10;    Using parser As New Microsoft.VisualBasic.FileIO.TextFieldParser(source, System.Text.Encoding.UTF8, True)&#10;        parser.TextFieldType = Microsoft.VisualBasic.FileIO.FieldType.Delimited&#10;        parser.SetDelimiters(&quot;,&quot;)&#10;        parser.HasFieldsEnclosedInQuotes = True&#10;        parser.TrimWhiteSpace = False&#10;        If parser.EndOfData Then Throw New InvalidDataException(&quot;Empty monthly CSV &quot; &amp; Path.GetFileName(source))&#10;        Dim headers = parser.ReadFields()&#10;        If reportCount = 0 Then&#10;            For Each header In headers&#10;                If String.IsNullOrWhiteSpace(header) OrElse merged.Columns.Contains(header) Then Throw New InvalidDataException(&quot;Invalid or duplicate CSV header.&quot;)&#10;                merged.Columns.Add(header, GetType(String))&#10;            Next&#10;        Else&#10;            If headers.Length &lt;&gt; merged.Columns.Count Then Throw New InvalidDataException(&quot;CSV header count mismatch in &quot; &amp; Path.GetFileName(source))&#10;            For col As Integer = 0 To headers.Length - 1&#10;                If headers(col) &lt;&gt; merged.Columns(col).ColumnName Then Throw New InvalidDataException(&quot;CSV header mismatch in &quot; &amp; Path.GetFileName(source))&#10;            Next&#10;        End If&#10;        While Not parser.EndOfData&#10;            Dim fields = parser.ReadFields()&#10;            If fields.Length &lt;&gt; merged.Columns.Count Then Throw New InvalidDataException(&quot;CSV row width mismatch in &quot; &amp; Path.GetFileName(source))&#10;            merged.Rows.Add(fields.Cast(Of Object)().ToArray())&#10;        End While&#10;    End Using&#10;    reportCount += 1&#10;Next&#10;If reportCount = 0 Then Throw New UiPath.Core.BusinessRuleException(&quot;No monthly reports found for Tax ID &quot; &amp; taxId &amp; &quot; in &quot; &amp; year &amp; &quot;. Leave this work item Open.&quot;)&#10;Dim destinationFolder = Path.GetFullPath(outputFolder)&#10;Directory.CreateDirectory(destinationFolder)&#10;destination = Path.Combine(destinationFolder, &quot;Yearly-Report-&quot; &amp; year &amp; &quot;-&quot; &amp; taxId &amp; &quot;.xlsx&quot;)&#10;staging = Path.Combine(destinationFolder, Guid.NewGuid().ToString(&quot;N&quot;) &amp; &quot;.xlsx&quot;)">
-      <ui:InvokeCode.Arguments>
-        <InArgument x:TypeArguments="x:String" x:Key="folder">[in_ReportsFolder]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="taxId">[in_TaxID.Trim]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="year">[in_Year.Trim]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="outputFolder">[in_OutputFolder]</InArgument>
-        <OutArgument x:TypeArguments="sd:DataTable" x:Key="merged">[dtMerged]</OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="destination">[out_YearlyFilePath]</OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="staging">[temporaryFile]</OutArgument>
-      </ui:InvokeCode.Arguments>
-    </ui:InvokeCode>
-    <TryCatch DisplayName="Write and verify yearly workbook">
-      <TryCatch.Try>
-        <Sequence DisplayName="Write the new workbook">
-          <ui:WriteRange DisplayName="Write one header row and every monthly record" WorkbookPath="[temporaryFile]" SheetName="YearlyReport" StartingCell="A1" AddHeaders="True" DataTable="[dtMerged]"/>
-          <ui:ReadRange DisplayName="Read back the saved workbook" WorkbookPath="[temporaryFile]" SheetName="YearlyReport" Range="" AddHeaders="True" DataTable="[dtSaved]"/>
-          <ui:InvokeCode DisplayName="Verify workbook dimensions and every saved value" Code="If saved.Columns.Count &lt;&gt; expected.Columns.Count OrElse saved.Rows.Count &lt;&gt; expected.Rows.Count Then Throw New InvalidDataException(&quot;Yearly workbook dimensions do not match the source reports.&quot;)&#10;For c As Integer = 0 To expected.Columns.Count - 1&#10;    If saved.Columns(c).ColumnName &lt;&gt; expected.Columns(c).ColumnName Then Throw New InvalidDataException(&quot;Yearly workbook header mismatch.&quot;)&#10;    For r As Integer = 0 To expected.Rows.Count - 1&#10;        If saved.Rows(r)(c).ToString() &lt;&gt; expected.Rows(r)(c).ToString() Then Throw New InvalidDataException(&quot;Yearly workbook value mismatch.&quot;)&#10;    Next&#10;Next&#10;File.Move(staging, destination, True)">
-            <ui:InvokeCode.Arguments>
-              <InArgument x:TypeArguments="sd:DataTable" x:Key="saved">[dtSaved]</InArgument>
-              <InArgument x:TypeArguments="sd:DataTable" x:Key="expected">[dtMerged]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="staging">[temporaryFile]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="destination">[out_YearlyFilePath]</InArgument>
-            </ui:InvokeCode.Arguments>
-          </ui:InvokeCode>
-        </Sequence>
-      </TryCatch.Try>
-      <TryCatch.Finally>
-        <ui:InvokeCode DisplayName="Remove an incomplete staging workbook" Code="If File.Exists(staging) Then File.Delete(staging)">
-          <ui:InvokeCode.Arguments>
-            <InArgument x:TypeArguments="x:String" x:Key="staging">[temporaryFile]</InArgument>
-          </ui:InvokeCode.Arguments>
-        </ui:InvokeCode>
-      </TryCatch.Finally>
-    </TryCatch>
-    <ui:LogMessage DisplayName="Log merged report location" Level="Info" Message="[&quot;Merged &quot; &amp; dtMerged.Rows.Count.ToString() &amp; &quot; rows into &quot; &amp; out_YearlyFilePath]"/>
+    <If Condition="[Not System.IO.Directory.Exists(in_ReportsFolder)]" DisplayName="Verify Reports Folder Exists">
+      <If.Then>
+        <Throw DisplayName="Throw missing folder exception" Exception="[New System.IO.DirectoryNotFoundException(&quot;Monthly reports folder does not exist: &quot; &amp; in_ReportsFolder)]"/>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Initialize dtMerged DataTable">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[dtMerged]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[New System.Data.DataTable("YearlyReport")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:ForEach x:TypeArguments="x:Int32" CurrentIndex="{x:Null}" DisplayName="Loop Months 1 to 12 in Calendar Order" Values="[Enumerable.Range(1, 12)]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:Int32">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:Int32" Name="monthNum"/>
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Process Monthly CSV If Present">
+            <Sequence.Variables>
+              <Variable Name="strCsvPath" x:TypeArguments="x:String"/>
+            </Sequence.Variables>
+            <Assign DisplayName="Build Monthly CSV Path">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[strCsvPath]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(in_ReportsFolder, "Report-" &amp; in_TaxID.Trim() &amp; "-" &amp; monthNum.ToString(System.Globalization.CultureInfo.InvariantCulture) &amp; ".csv")]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <If Condition="[System.IO.File.Exists(strCsvPath)]" DisplayName="Monthly CSV Exists?">
+              <If.Then>
+                <Sequence DisplayName="Read and Merge Monthly CSV">
+                  <ui:ReadCsvFile PathResource="{x:Null}" DataTable="[dtMonth]" Delimitator="Comma" DisplayName="Read Monthly CSV" Encoding="UTF-8" FilePath="[strCsvPath]" IgnoreQuotes="False" IncludeColumnNames="True" />
+                  <ui:MergeDataTable Destination="[dtMerged]" DisplayName="Merge Monthly Rows into dtMerged" MissingSchemaAction="Add" Source="[dtMonth]"/>
+                  <Assign DisplayName="Increment Report Count">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:Int32">[intReportCount]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:Int32">[intReportCount + 1]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[intReportCount = 0]" DisplayName="Require At Least One Monthly Report">
+      <If.Then>
+        <Throw DisplayName="Throw BusinessRuleException for No Reports" Exception="[New UiPath.Core.BusinessRuleException(&quot;No monthly reports found for Tax ID &quot; &amp; in_TaxID.Trim() &amp; &quot; in &quot; &amp; in_Year.Trim() &amp; &quot;. Leave this work item Open.&quot;)]"/>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Resolve Output Folder Full Path">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[strOutputDir]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.GetFullPath(in_OutputFolder)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Ensure Output Folder Exists" Path="[strOutputDir]"/>
+    <Assign DisplayName="Build Yearly Report File Path">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_YearlyFilePath]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(strOutputDir, "Yearly-Report-" &amp; in_Year.Trim() &amp; "-" &amp; in_TaxID.Trim() &amp; ".xlsx")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[System.IO.File.Exists(out_YearlyFilePath)]" DisplayName="Delete Existing Yearly Workbook Before Fresh Write">
+      <If.Then>
+        <ui:DeleteFileX DisplayName="Delete Existing Yearly Workbook" Path="[out_YearlyFilePath]"/>
+      </If.Then>
+    </If>
+    <ui:WriteRange WorkbookPathResource="{x:Null}" AddHeaders="True" DataTable="[dtMerged]" DisplayName="Write Yearly Report Workbook (One Header Row)" SheetName="YearlyReport" StartingCell="A1" WorkbookPath="[out_YearlyFilePath]"/>
+    <ui:LogMessage DisplayName="Log merged report location" Level="Info" Message="[&quot;Merged &quot; &amp; intReportCount.ToString() &amp; &quot; monthly files (&quot; &amp; dtMerged.Rows.Count.ToString() &amp; &quot; rows) into &quot; &amp; out_YearlyFilePath]"/>
   </Sequence>
 </Activity>

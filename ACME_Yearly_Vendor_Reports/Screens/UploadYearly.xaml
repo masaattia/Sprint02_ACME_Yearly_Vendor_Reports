@@ -141,12 +141,19 @@
                     </uix:NGetText.Target>
                   </uix:NGetText>
                   <uix:NKeyboardShortcuts ActivateBefore="True" ClickBeforeMode="None" DisplayName="Dismiss upload confirmation alert" Shortcuts="[d(hk)][k(enter)][u(hk)]" Version="V4"/>
-                  <ui:InvokeCode DisplayName="Extract the Upload ID from confirmation text" Code="Dim match = System.Text.RegularExpressions.Regex.Match(confirmationText, &quot;Report was uploaded - confirmation id is\s*(.+)&quot;, System.Text.RegularExpressions.RegexOptions.IgnoreCase)&#10;If Not match.Success Then Throw New InvalidDataException(&quot;Upload completed without a recognizable Upload ID: &quot; &amp; confirmationText)&#10;uploadId = match.Groups(1).Value.Trim()">
-                    <ui:InvokeCode.Arguments>
-                      <InArgument x:TypeArguments="x:String" x:Key="confirmationText">[confirmationText]</InArgument>
-                      <OutArgument x:TypeArguments="x:String" x:Key="uploadId">[out_UploadID]</OutArgument>
-                    </ui:InvokeCode.Arguments>
-                  </ui:InvokeCode>
+                  <Assign DisplayName="Extract the Upload ID from confirmation text">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[out_UploadID]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[System.Text.RegularExpressions.Regex.Match(confirmationText, "Report was uploaded - confirmation id is\s*(.+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Groups(1).Value.Trim()]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <If Condition="[String.IsNullOrWhiteSpace(out_UploadID)]" DisplayName="Require recognizable Upload ID">
+                    <If.Then>
+                      <Throw DisplayName="Raise invalid Upload ID exception" Exception="[New System.IO.InvalidDataException(&quot;Upload completed without a recognizable Upload ID: &quot; &amp; confirmationText)]"/>
+                    </If.Then>
+                  </If>
                   <ui:LogMessage DisplayName="Log Upload ID" Level="Info" Message="[&quot;Uploaded yearly report for TaxID &quot; &amp; in_TaxID.Trim &amp; &quot; -> Upload ID: &quot; &amp; out_UploadID]"/>
                 </Sequence>
               </uix:NCheckState.IfExists>

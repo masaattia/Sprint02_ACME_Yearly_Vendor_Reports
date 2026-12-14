@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" x:Class="SendExceptionEmail">
+<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:sn="clr-namespace:System.Net;assembly=System.Net.Primitives" xmlns:snm="clr-namespace:System.Net.Mail;assembly=System.Net.Mail" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="SendExceptionEmail">
   <x:Members>
     <x:Property Name="in_To" Type="InArgument(x:String)"/>
     <x:Property Name="in_Subject" Type="InArgument(x:String)"/>
@@ -26,6 +26,7 @@
       <x:String>System.Drawing</x:String>
       <x:String>System.IO</x:String>
       <x:String>System.Linq</x:String>
+      <x:String>System.Net</x:String>
       <x:String>System.Net.Mail</x:String>
       <x:String>System.Xml</x:String>
       <x:String>System.Xml.Linq</x:String>
@@ -67,6 +68,7 @@
       <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
       <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
       <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.Net.Primitives</AssemblyReference>
       <AssemblyReference>System.ObjectModel</AssemblyReference>
       <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
       <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
@@ -91,26 +93,98 @@
       <AssemblyReference>System.Private.Xml</AssemblyReference>
       <AssemblyReference>System.Data.SqlClient</AssemblyReference>
       <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
-      <AssemblyReference>System.Net.Mail</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence DisplayName="Send exception email" sap2010:Annotation.AnnotationText="Sends exception notifications through SMTP. Host, sender and password are read from local ACME_SMTP_* environment variables and are never stored in workflows.">
+    <Sequence.Variables>
+      <Variable Name="strSmtpHost" x:TypeArguments="x:String"/>
+      <Variable Name="strFromAddress" x:TypeArguments="x:String"/>
+      <Variable Name="strPassword" x:TypeArguments="x:String"/>
+      <Variable Name="intPort" x:TypeArguments="x:Int32" Default="587"/>
+      <Variable Name="mailMessage" x:TypeArguments="snm:MailMessage"/>
+      <Variable Name="smtpClient" x:TypeArguments="snm:SmtpClient"/>
+    </Sequence.Variables>
     <If DisplayName="Require exception recipient" Condition="[String.IsNullOrWhiteSpace(in_To)]">
       <If.Then>
         <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Exception notification recipient is required.&quot;)]"/>
       </If.Then>
     </If>
-    <If DisplayName="Require configured SMTP settings" Condition="[String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_HOST&quot;)) OrElse String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_FROM&quot;)) OrElse String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_PASSWORD&quot;))]">
+    <Assign DisplayName="Read ACME_SMTP_HOST">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[strSmtpHost]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_SMTP_HOST")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read ACME_SMTP_FROM">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[strFromAddress]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_SMTP_FROM")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Read ACME_SMTP_PASSWORD">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[strPassword]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_SMTP_PASSWORD")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Parse ACME_SMTP_PORT">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[intPort]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_SMTP_PORT")), 587, CInt(Environment.GetEnvironmentVariable("ACME_SMTP_PORT")))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If DisplayName="Require configured SMTP settings" Condition="[String.IsNullOrWhiteSpace(strSmtpHost) OrElse String.IsNullOrWhiteSpace(strFromAddress) OrElse String.IsNullOrWhiteSpace(strPassword)]">
       <If.Then>
         <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Configure ACME_SMTP_HOST, ACME_SMTP_FROM and ACME_SMTP_PASSWORD locally before sending exception emails.&quot;)]"/>
       </If.Then>
     </If>
-    <ui:InvokeCode DisplayName="Send the configured notification using TLS" Code="Dim smtpHost = Environment.GetEnvironmentVariable(&quot;ACME_SMTP_HOST&quot;)&#10;Dim fromAddress = Environment.GetEnvironmentVariable(&quot;ACME_SMTP_FROM&quot;)&#10;Dim password = Environment.GetEnvironmentVariable(&quot;ACME_SMTP_PASSWORD&quot;)&#10;Dim port As Integer = 587&#10;Integer.TryParse(Environment.GetEnvironmentVariable(&quot;ACME_SMTP_PORT&quot;), port)&#10;Using message As New System.Net.Mail.MailMessage(fromAddress, recipient, subject, body)&#10;    Using client As New System.Net.Mail.SmtpClient(smtpHost, port)&#10;        client.EnableSsl = True&#10;        client.Credentials = New System.Net.NetworkCredential(fromAddress, password)&#10;        client.Send(message)&#10;    End Using&#10;End Using">
-      <ui:InvokeCode.Arguments>
-        <InArgument x:TypeArguments="x:String" x:Key="recipient">[in_To]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="subject">[in_Subject]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="body">[in_Body]</InArgument>
-      </ui:InvokeCode.Arguments>
-    </ui:InvokeCode>
+    <Assign DisplayName="Create MailMessage">
+      <Assign.To>
+        <OutArgument x:TypeArguments="snm:MailMessage">[mailMessage]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="snm:MailMessage">[New System.Net.Mail.MailMessage(strFromAddress, in_To, in_Subject, in_Body)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Create SmtpClient with TLS and Credentials">
+      <Assign.To>
+        <OutArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="snm:SmtpClient">[New System.Net.Mail.SmtpClient(strSmtpHost, intPort) With {.EnableSsl = True, .Credentials = New System.Net.NetworkCredential(strFromAddress, strPassword)}]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="Send Email and Dispose Resources">
+      <TryCatch.Try>
+        <InvokeMethod DisplayName="Send SMTP Notification" MethodName="Send">
+          <InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</InArgument>
+          </InvokeMethod.TargetObject>
+          <InArgument x:TypeArguments="snm:MailMessage">[mailMessage]</InArgument>
+        </InvokeMethod>
+      </TryCatch.Try>
+      <TryCatch.Finally>
+        <Sequence DisplayName="Dispose MailMessage and SmtpClient">
+          <InvokeMethod DisplayName="Dispose MailMessage" MethodName="Dispose">
+            <InvokeMethod.TargetObject>
+              <InArgument x:TypeArguments="snm:MailMessage">[mailMessage]</InArgument>
+            </InvokeMethod.TargetObject>
+          </InvokeMethod>
+          <InvokeMethod DisplayName="Dispose SmtpClient" MethodName="Dispose">
+            <InvokeMethod.TargetObject>
+              <InArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</InArgument>
+            </InvokeMethod.TargetObject>
+          </InvokeMethod>
+        </Sequence>
+      </TryCatch.Finally>
+    </TryCatch>
   </Sequence>
 </Activity>
