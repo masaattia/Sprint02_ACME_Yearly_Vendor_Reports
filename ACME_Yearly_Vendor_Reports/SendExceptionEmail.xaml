@@ -1,13 +1,13 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:sn="clr-namespace:System.Net;assembly=System.Net.Primitives" xmlns:snm="clr-namespace:System.Net.Mail;assembly=System.Net.Mail" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="SendExceptionEmail">
+<Activity mc:Ignorable="sap sap2010" x:Class="SendExceptionEmail" this:SendExceptionEmail.in_To="[&quot;monemabdelmonem144@gmail.com&quot;]" this:SendExceptionEmail.in_Subject="[&quot;Hello&quot;]" this:SendExceptionEmail.in_Body="[&quot;Kolo raye7&quot;]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:snm="clr-namespace:System.Net.Mail;assembly=System.Net.Mail" xmlns:this="clr-namespace:" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
-    <x:Property Name="in_To" Type="InArgument(x:String)"/>
-    <x:Property Name="in_Subject" Type="InArgument(x:String)"/>
-    <x:Property Name="in_Body" Type="InArgument(x:String)"/>
+    <x:Property Name="in_To" Type="InArgument(x:String)" />
+    <x:Property Name="in_Subject" Type="InArgument(x:String)" />
+    <x:Property Name="in_Body" Type="InArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
-    <x:Null/>
+    <x:Null />
   </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
       <x:String>System.Activities</x:String>
@@ -95,58 +95,63 @@
       <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Send exception email" sap2010:Annotation.AnnotationText="Sends exception notifications through SMTP. Host, sender and password are read from local ACME_SMTP_* environment variables and are never stored in workflows.">
+  <Sequence sap2010:Annotation.AnnotationText="Sends exception notifications through SMTP. Host, sender and password are read from local ACME_SMTP_* environment variables and are never stored in workflows." DisplayName="Send exception email" sap:VirtualizedContainerService.HintSize="927.6,1737.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
-      <Variable Name="strSmtpHost" x:TypeArguments="x:String"/>
-      <Variable Name="strFromAddress" x:TypeArguments="x:String"/>
-      <Variable Name="strPassword" x:TypeArguments="x:String"/>
-      <Variable Name="intPort" x:TypeArguments="x:Int32" Default="587"/>
-      <Variable Name="mailMessage" x:TypeArguments="snm:MailMessage"/>
-      <Variable Name="smtpClient" x:TypeArguments="snm:SmtpClient"/>
+      <Variable x:TypeArguments="x:String" Name="strSmtpHost" />
+      <Variable x:TypeArguments="x:String" Name="strFromAddress" />
+      <Variable x:TypeArguments="x:String" Name="strPassword" />
+      <Variable x:TypeArguments="x:Int32" Default="587" Name="intPort" />
+      <Variable x:TypeArguments="snm:MailMessage" Name="mailMessage" />
+      <Variable x:TypeArguments="snm:SmtpClient" Name="smtpClient" />
     </Sequence.Variables>
-    <If DisplayName="Require exception recipient" Condition="[String.IsNullOrWhiteSpace(in_To)]">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <If Condition="[String.IsNullOrWhiteSpace(in_To)]" DisplayName="Require exception recipient" sap:VirtualizedContainerService.HintSize="449.6,275.2" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
-        <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Exception notification recipient is required.&quot;)]"/>
+        <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Exception notification recipient is required.&quot;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_1" />
       </If.Then>
     </If>
-    <Assign DisplayName="Read ACME_SMTP_HOST">
+    <Assign DisplayName="Read ACME_SMTP_HOST" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[strSmtpHost]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_SMTP_HOST")]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_SMTP_HOST")), Environment.GetEnvironmentVariable("ACME_SMTP_HOST", EnvironmentVariableTarget.User), Environment.GetEnvironmentVariable("ACME_SMTP_HOST"))]</InArgument>
       </Assign.Value>
     </Assign>
-    <Assign DisplayName="Read ACME_SMTP_FROM">
+    <Assign DisplayName="Read ACME_SMTP_FROM" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[strFromAddress]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_SMTP_FROM")]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_SMTP_FROM")), Environment.GetEnvironmentVariable("ACME_SMTP_FROM", EnvironmentVariableTarget.User), Environment.GetEnvironmentVariable("ACME_SMTP_FROM"))]</InArgument>
       </Assign.Value>
     </Assign>
-    <Assign DisplayName="Read ACME_SMTP_PASSWORD">
+    <Assign DisplayName="Read ACME_SMTP_PASSWORD" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_3">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[strPassword]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_SMTP_PASSWORD")]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_SMTP_PASSWORD")), Environment.GetEnvironmentVariable("ACME_SMTP_PASSWORD", EnvironmentVariableTarget.User), Environment.GetEnvironmentVariable("ACME_SMTP_PASSWORD"))]</InArgument>
       </Assign.Value>
     </Assign>
-    <Assign DisplayName="Parse ACME_SMTP_PORT">
+    <Assign DisplayName="Parse ACME_SMTP_PORT" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_4">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Int32">[intPort]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:Int32">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_SMTP_PORT")), 587, CInt(Environment.GetEnvironmentVariable("ACME_SMTP_PORT")))]</InArgument>
+        <InArgument x:TypeArguments="x:Int32">[If(String.IsNullOrWhiteSpace(If(Environment.GetEnvironmentVariable("ACME_SMTP_PORT"), Environment.GetEnvironmentVariable("ACME_SMTP_PORT", EnvironmentVariableTarget.User))), 587, CInt(If(Environment.GetEnvironmentVariable("ACME_SMTP_PORT"), Environment.GetEnvironmentVariable("ACME_SMTP_PORT", EnvironmentVariableTarget.User))))]</InArgument>
       </Assign.Value>
     </Assign>
-    <If DisplayName="Require configured SMTP settings" Condition="[String.IsNullOrWhiteSpace(strSmtpHost) OrElse String.IsNullOrWhiteSpace(strFromAddress) OrElse String.IsNullOrWhiteSpace(strPassword)]">
+    <If Condition="[String.IsNullOrWhiteSpace(strSmtpHost) OrElse String.IsNullOrWhiteSpace(strFromAddress) OrElse String.IsNullOrWhiteSpace(strPassword)]" DisplayName="Require configured SMTP settings" sap:VirtualizedContainerService.HintSize="449.6,204.8" sap2010:WorkflowViewState.IdRef="If_2">
       <If.Then>
-        <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Configure ACME_SMTP_HOST, ACME_SMTP_FROM and ACME_SMTP_PASSWORD locally before sending exception emails.&quot;)]"/>
+        <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;Configure ACME_SMTP_HOST, ACME_SMTP_FROM and ACME_SMTP_PASSWORD locally before sending exception emails.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
       </If.Then>
     </If>
-    <Assign DisplayName="Create MailMessage">
+    <Assign DisplayName="Create MailMessage" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_5">
       <Assign.To>
         <OutArgument x:TypeArguments="snm:MailMessage">[mailMessage]</OutArgument>
       </Assign.To>
@@ -154,7 +159,7 @@
         <InArgument x:TypeArguments="snm:MailMessage">[New System.Net.Mail.MailMessage(strFromAddress, in_To, in_Subject, in_Body)]</InArgument>
       </Assign.Value>
     </Assign>
-    <Assign DisplayName="Create SmtpClient with TLS and Credentials">
+    <Assign DisplayName="Create SmtpClient with TLS and Credentials" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_6">
       <Assign.To>
         <OutArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</OutArgument>
       </Assign.To>
@@ -162,29 +167,29 @@
         <InArgument x:TypeArguments="snm:SmtpClient">[New System.Net.Mail.SmtpClient(strSmtpHost, intPort) With {.EnableSsl = True, .Credentials = New System.Net.NetworkCredential(strFromAddress, strPassword)}]</InArgument>
       </Assign.Value>
     </Assign>
-    <TryCatch DisplayName="Send Email and Dispose Resources">
-      <TryCatch.Try>
-        <InvokeMethod DisplayName="Send SMTP Notification" MethodName="Send">
-          <InvokeMethod.TargetObject>
-            <InArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</InArgument>
-          </InvokeMethod.TargetObject>
-          <InArgument x:TypeArguments="snm:MailMessage">[mailMessage]</InArgument>
-        </InvokeMethod>
-      </TryCatch.Try>
+    <TryCatch DisplayName="Send Email and Dispose Resources" sap:VirtualizedContainerService.HintSize="449.6,188" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <TryCatch.Finally>
-        <Sequence DisplayName="Dispose MailMessage and SmtpClient">
-          <InvokeMethod DisplayName="Dispose MailMessage" MethodName="Dispose">
+        <Sequence DisplayName="Dispose MailMessage and SmtpClient" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <InvokeMethod DisplayName="Dispose MailMessage" sap2010:WorkflowViewState.IdRef="InvokeMethod_2" MethodName="Dispose">
             <InvokeMethod.TargetObject>
               <InArgument x:TypeArguments="snm:MailMessage">[mailMessage]</InArgument>
             </InvokeMethod.TargetObject>
           </InvokeMethod>
-          <InvokeMethod DisplayName="Dispose SmtpClient" MethodName="Dispose">
+          <InvokeMethod DisplayName="Dispose SmtpClient" sap2010:WorkflowViewState.IdRef="InvokeMethod_3" MethodName="Dispose">
             <InvokeMethod.TargetObject>
               <InArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</InArgument>
             </InvokeMethod.TargetObject>
           </InvokeMethod>
         </Sequence>
       </TryCatch.Finally>
+      <TryCatch.Try>
+        <InvokeMethod DisplayName="Send SMTP Notification" sap2010:WorkflowViewState.IdRef="InvokeMethod_1" MethodName="Send">
+          <InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="snm:SmtpClient">[smtpClient]</InArgument>
+          </InvokeMethod.TargetObject>
+          <InArgument x:TypeArguments="snm:MailMessage">[mailMessage]</InArgument>
+        </InvokeMethod>
+      </TryCatch.Try>
     </TryCatch>
   </Sequence>
 </Activity>

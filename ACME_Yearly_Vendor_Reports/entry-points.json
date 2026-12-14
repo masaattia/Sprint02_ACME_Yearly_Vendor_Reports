@@ -9,7 +9,9 @@
         "type": "object",
         "properties": {
           "in_NotifyEmail": {
-            "type": "string"
+            "type": "string",
+            "x-default-expression": "\"monemabdelmonem144@gmail.com\"",
+            "default": "monemabdelmonem144@gmail.com"
           }
         },
         "required": []

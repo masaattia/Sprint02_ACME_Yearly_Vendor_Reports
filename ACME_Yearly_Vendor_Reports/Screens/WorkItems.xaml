@@ -112,7 +112,7 @@
       <x:Boolean x:Key="ShouldExpandAll">True</x:Boolean>
     </scg:Dictionary>
   </sap:WorkflowViewStateService.ViewState>
-  <Sequence DisplayName="WorkItems" sap:VirtualizedContainerService.HintSize="852.8000000000001,636.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Navigates to ACME Work Items, loops through every page using Check App State and the Next Page button, and merges all rows into out_dtWorkItems." DisplayName="WorkItems" sap:VirtualizedContainerService.HintSize="852.8000000000001,636.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:Boolean" Name="blnHasNextPage" />
       <Variable x:TypeArguments="sd:DataTable" Name="dtPage" />

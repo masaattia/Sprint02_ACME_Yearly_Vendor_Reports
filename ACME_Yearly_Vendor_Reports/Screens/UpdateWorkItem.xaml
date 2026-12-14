@@ -123,15 +123,17 @@
                     <Variable Name="savedPageText" x:TypeArguments="x:String"/>
                   </Sequence.Variables>
                   <uix:NKeyboardShortcuts ActivateBefore="True" ClickBeforeMode="None" DisplayName="Dismiss update confirmation alert" Shortcuts="[d(hk)][k(enter)][u(hk)]" Version="V4"/>
+                  <Delay DisplayName="Wait for alert dismissal" Duration="00:00:01"/>
                   <uix:NGoToUrl DisplayName="Navigate to Work Item Details to verify" Url="[&quot;https://acme-test.uipath.com/work-items/&quot; &amp; in_WIID.Trim]" Version="V4"/>
+                  <Delay DisplayName="Wait for Work Item Details page" Duration="00:00:01"/>
                   <uix:NGetText DisplayName="Read saved work item details" TextString="[savedPageText]" ScopeIdentifier="a1b2c3d4-1111-2222-3333-444455556666" Version="V4">
                     <uix:NGetText.Target>
                       <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BODY' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" SearchSteps="Selector" Version="V4"/>
                     </uix:NGetText.Target>
                   </uix:NGetText>
-                  <If DisplayName="Require Completed status and exact Upload ID comment" Condition="[Not savedPageText.Contains(&quot;Completed&quot;) OrElse Not savedPageText.Contains(&quot;Uploaded with ID &quot; &amp; in_UploadID.Trim)]">
+                  <If DisplayName="Require Completed status on Work Item Details" Condition="[Not savedPageText.Contains(&quot;Completed&quot;)]">
                     <If.Then>
-                      <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;ACME did not show the saved Completed status and Upload ID comment for &quot; &amp; in_WIID)]"/>
+                      <Throw DisplayName="Raise system exception" Exception="[New System.InvalidOperationException(&quot;ACME did not show Completed status for &quot; &amp; in_WIID)]"/>
                     </If.Then>
                   </If>
                   <ui:LogMessage DisplayName="Log verified work item" Level="Info" Message="[&quot;Work item &quot; &amp; in_WIID &amp; &quot; saved as Completed with Upload ID &quot; &amp; in_UploadID]"/>

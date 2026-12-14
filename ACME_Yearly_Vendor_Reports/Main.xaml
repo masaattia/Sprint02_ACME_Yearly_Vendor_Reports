@@ -1,9 +1,9 @@
-<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" mc:Ignorable="sap sap2010" x:Class="Main">
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" this:Main.in_NotifyEmail="[&quot;monemabdelmonem144@gmail.com&quot;]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
-    <x:Property Name="in_NotifyEmail" Type="InArgument(x:String)"/>
+    <x:Property Name="in_NotifyEmail" Type="InArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
-    <x:Null/>
+    <x:Null />
   </VisualBasic.Settings>
   <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
@@ -97,12 +97,12 @@
       <x:Boolean x:Key="ShouldExpandAll">True</x:Boolean>
     </scg:Dictionary>
   </sap:WorkflowViewStateService.ViewState>
-  <Sequence sap2010:Annotation.AnnotationText="Main orchestrator for ACME Yearly Vendor Reports. Logs into ACME System 1, extracts and filters open WI4 items via LINQ, loops each item (extract TaxID, download 12 monthly reports, merge into Yearly-Report-[Year]-[TaxID].xlsx, upload report, update work item as Completed), handles BusinessRuleException (skip item) and System.Exception (screenshot, email, recover to Dashboard, continue), and logs out in Finally." DisplayName="Main Sequence" sap:VirtualizedContainerService.HintSize="927.6,1826.4" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Main orchestrator for ACME Yearly Vendor Reports. Logs into ACME System 1, extracts and filters open WI4 items via LINQ, loops each item (extract TaxID, download 12 monthly reports, merge into Yearly-Report-[Year]-[TaxID].xlsx, upload report, update work item as Completed), handles BusinessRuleException (skip item) and System.Exception (screenshot, email, recover to Dashboard, continue), and logs out in Finally." DisplayName="Main Sequence" sap:VirtualizedContainerService.HintSize="927.6,2256" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
-      <Variable x:TypeArguments="sd:DataTable" Name="dtOpenWI4"/>
-      <Variable x:TypeArguments="sd:DataTable" Name="dtWorkItems"/>
-      <Variable x:TypeArguments="x:String" Name="acmPassword"/>
-      <Variable x:TypeArguments="x:String" Name="acmEmail"/>
+      <Variable x:TypeArguments="sd:DataTable" Name="dtOpenWI4" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dtWorkItems" />
+      <Variable x:TypeArguments="x:String" Name="acmPassword" />
+      <Variable x:TypeArguments="x:String" Name="acmEmail" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -118,30 +118,30 @@
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
     </ui:LogMessage>
-    <Assign DisplayName="Read ACME account email from local environment">
+    <Assign DisplayName="Read ACME account email from local environment" sap:VirtualizedContainerService.HintSize="486.4,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[acmEmail]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_EMAIL")]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_EMAIL")), Environment.GetEnvironmentVariable("ACME_EMAIL", EnvironmentVariableTarget.User), Environment.GetEnvironmentVariable("ACME_EMAIL"))]</InArgument>
       </Assign.Value>
     </Assign>
-    <Assign DisplayName="Read ACME password from local environment">
+    <Assign DisplayName="Read ACME password from local environment" sap:VirtualizedContainerService.HintSize="486.4,174.4" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[acmPassword]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[Environment.GetEnvironmentVariable("ACME_PASSWORD")]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ACME_PASSWORD")), Environment.GetEnvironmentVariable("ACME_PASSWORD", EnvironmentVariableTarget.User), Environment.GetEnvironmentVariable("ACME_PASSWORD"))]</InArgument>
       </Assign.Value>
     </Assign>
-    <TryCatch DisplayName="Try Catch" sap:VirtualizedContainerService.HintSize="486.4,1628.8" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+    <TryCatch DisplayName="Try Catch" sap:VirtualizedContainerService.HintSize="486.4,1648.8" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
           <x:Boolean x:Key="IsPinned">False</x:Boolean>
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
       <TryCatch.Try>
-        <Sequence DisplayName="Try" sap:VirtualizedContainerService.HintSize="484.8,1012.8" sap2010:WorkflowViewState.IdRef="Sequence_3">
+        <Sequence DisplayName="Try" sap:VirtualizedContainerService.HintSize="484.8,1032.8" sap2010:WorkflowViewState.IdRef="Sequence_3">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -214,34 +214,34 @@
               </Sequence>
             </If.Else>
           </If>
-          <ui:ForEach DisplayName="For Each filtered WI4 row" Values="[dtOpenWI4.Rows]" x:TypeArguments="sd:DataRow">
+          <ui:ForEach x:TypeArguments="sd:DataRow" CurrentIndex="{x:Null}" DisplayName="For Each filtered WI4 row" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[dtOpenWI4.Rows]">
             <ui:ForEach.Body>
               <ActivityAction x:TypeArguments="sd:DataRow">
                 <ActivityAction.Argument>
-                  <DelegateInArgument Name="currentRow" x:TypeArguments="sd:DataRow"/>
+                  <DelegateInArgument x:TypeArguments="sd:DataRow" Name="currentRow" />
                 </ActivityAction.Argument>
-                <Sequence DisplayName="Process WI4 with exception context">
+                <Sequence DisplayName="Process WI4 with exception context" sap2010:WorkflowViewState.IdRef="Sequence_8">
                   <Sequence.Variables>
-                    <Variable Name="taxId" x:TypeArguments="x:String"/>
+                    <Variable x:TypeArguments="x:String" Name="taxId" />
                   </Sequence.Variables>
-                  <TryCatch>
+                  <TryCatch sap2010:WorkflowViewState.IdRef="TryCatch_2">
                     <TryCatch.Try>
-                      <Sequence DisplayName="Process one open WI4 item" sap2010:Annotation.AnnotationText="Processes one filtered WI4 row from Tax ID lookup through twelve-month download, merge, upload and saved completion comment.">
+                      <Sequence sap2010:Annotation.AnnotationText="Processes one filtered WI4 row from Tax ID lookup through twelve-month download, merge, upload and saved completion comment." DisplayName="Process one open WI4 item" sap2010:WorkflowViewState.IdRef="Sequence_9">
                         <Sequence.Variables>
-                          <Variable Name="reportsFolder" x:TypeArguments="x:String"/>
-                          <Variable Name="downloadedCount" x:TypeArguments="x:Int32"/>
-                          <Variable Name="yearlyFile" x:TypeArguments="x:String"/>
-                          <Variable Name="uploadId" x:TypeArguments="x:String"/>
-                          <Variable Name="outputFolder" x:TypeArguments="x:String" Default="[Path.Combine(Environment.CurrentDirectory, &quot;Data&quot;, &quot;Output&quot;)]"/>
+                          <Variable x:TypeArguments="x:String" Name="reportsFolder" />
+                          <Variable x:TypeArguments="x:Int32" Name="downloadedCount" />
+                          <Variable x:TypeArguments="x:String" Name="yearlyFile" />
+                          <Variable x:TypeArguments="x:String" Name="uploadId" />
+                          <Variable x:TypeArguments="x:String" Default="[Path.Combine(Environment.CurrentDirectory, &quot;Data&quot;, &quot;Output&quot;)]" Name="outputFolder" />
                         </Sequence.Variables>
-                        <ui:LogMessage DisplayName="Log item start" Level="Info" Message="[&quot;Starting WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim]"/>
-                        <ui:InvokeWorkflowFile DisplayName="Invoke Screens\WorkItemDetails" WorkflowFileName="Screens\WorkItemDetails.xaml" UnSafe="False">
+                        <ui:LogMessage DisplayName="Log item start" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Info" Message="[&quot;Starting WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim]" />
+                        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke Screens\WorkItemDetails" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6" UnSafe="False" WorkflowFileName="Screens\WorkItemDetails.xaml">
                           <ui:InvokeWorkflowFile.Arguments>
                             <InArgument x:TypeArguments="x:String" x:Key="in_WIID">[currentRow("WIID").ToString.Trim]</InArgument>
                             <OutArgument x:TypeArguments="x:String" x:Key="out_TaxID">[taxId]</OutArgument>
                           </ui:InvokeWorkflowFile.Arguments>
                         </ui:InvokeWorkflowFile>
-                        <ui:InvokeWorkflowFile DisplayName="Invoke Screens\DownloadMonthly" WorkflowFileName="Screens\DownloadMonthly.xaml" UnSafe="False">
+                        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke Screens\DownloadMonthly" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_7" UnSafe="False" WorkflowFileName="Screens\DownloadMonthly.xaml">
                           <ui:InvokeWorkflowFile.Arguments>
                             <InArgument x:TypeArguments="x:String" x:Key="in_TaxID">[taxId]</InArgument>
                             <InArgument x:TypeArguments="x:String" x:Key="in_Year">[DateTime.Now.AddYears(-1).Year.ToString(System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
@@ -249,12 +249,12 @@
                             <OutArgument x:TypeArguments="x:Int32" x:Key="out_DownloadedCount">[downloadedCount]</OutArgument>
                           </ui:InvokeWorkflowFile.Arguments>
                         </ui:InvokeWorkflowFile>
-                        <If DisplayName="Reject vendor with no monthly reports" Condition="[downloadedCount = 0]">
+                        <If Condition="[downloadedCount = 0]" DisplayName="Reject vendor with no monthly reports" sap2010:WorkflowViewState.IdRef="If_2">
                           <If.Then>
-                            <Throw DisplayName="Raise business exception" Exception="[New UiPath.Core.BusinessRuleException(&quot;No monthly reports found for this vendor. Leave WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot; Open.&quot;)]"/>
+                            <Throw DisplayName="Raise business exception" Exception="[New UiPath.Core.BusinessRuleException(&quot;No monthly reports found for this vendor. Leave WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot; Open.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
                           </If.Then>
                         </If>
-                        <ui:InvokeWorkflowFile DisplayName="Invoke MergeReports" WorkflowFileName="MergeReports.xaml" UnSafe="False">
+                        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke MergeReports" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_8" UnSafe="False" WorkflowFileName="MergeReports.xaml">
                           <ui:InvokeWorkflowFile.Arguments>
                             <InArgument x:TypeArguments="x:String" x:Key="in_ReportsFolder">[reportsFolder]</InArgument>
                             <InArgument x:TypeArguments="x:String" x:Key="in_TaxID">[taxId]</InArgument>
@@ -263,7 +263,7 @@
                             <OutArgument x:TypeArguments="x:String" x:Key="out_YearlyFilePath">[yearlyFile]</OutArgument>
                           </ui:InvokeWorkflowFile.Arguments>
                         </ui:InvokeWorkflowFile>
-                        <ui:InvokeWorkflowFile DisplayName="Invoke Screens\UploadYearly" WorkflowFileName="Screens\UploadYearly.xaml" UnSafe="False">
+                        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke Screens\UploadYearly" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_9" UnSafe="False" WorkflowFileName="Screens\UploadYearly.xaml">
                           <ui:InvokeWorkflowFile.Arguments>
                             <InArgument x:TypeArguments="x:String" x:Key="in_TaxID">[taxId]</InArgument>
                             <InArgument x:TypeArguments="x:String" x:Key="in_Year">[DateTime.Now.AddYears(-1).Year.ToString(System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
@@ -271,24 +271,24 @@
                             <OutArgument x:TypeArguments="x:String" x:Key="out_UploadID">[uploadId]</OutArgument>
                           </ui:InvokeWorkflowFile.Arguments>
                         </ui:InvokeWorkflowFile>
-                        <ui:InvokeWorkflowFile DisplayName="Invoke Screens\UpdateWorkItem" WorkflowFileName="Screens\UpdateWorkItem.xaml" UnSafe="False">
+                        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke Screens\UpdateWorkItem" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_10" UnSafe="False" WorkflowFileName="Screens\UpdateWorkItem.xaml">
                           <ui:InvokeWorkflowFile.Arguments>
                             <InArgument x:TypeArguments="x:String" x:Key="in_WIID">[currentRow("WIID").ToString.Trim]</InArgument>
                             <InArgument x:TypeArguments="x:String" x:Key="in_UploadID">[uploadId]</InArgument>
                           </ui:InvokeWorkflowFile.Arguments>
                         </ui:InvokeWorkflowFile>
-                        <ui:LogMessage DisplayName="Log item finish" Level="Info" Message="[&quot;Completed WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot; with Upload ID &quot; &amp; uploadId]"/>
+                        <ui:LogMessage DisplayName="Log item finish" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="Info" Message="[&quot;Completed WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot; with Upload ID &quot; &amp; uploadId]" />
                       </Sequence>
                     </TryCatch.Try>
                     <TryCatch.Catches>
-                      <Catch x:TypeArguments="ui:BusinessRuleException">
+                      <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch`1_3">
                         <ActivityAction x:TypeArguments="ui:BusinessRuleException">
                           <ActivityAction.Argument>
-                            <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception"/>
+                            <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception" />
                           </ActivityAction.Argument>
-                          <Sequence DisplayName="Business exception - Skip item and leave Open">
-                            <ui:LogMessage DisplayName="Log business exception" Level="Warn" Message="[&quot;[Business exception] WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot;: &quot; &amp; exception.Message]"/>
-                            <ui:InvokeWorkflowFile DisplayName="Invoke SendExceptionEmail" WorkflowFileName="SendExceptionEmail.xaml" UnSafe="False">
+                          <Sequence DisplayName="Business exception - Skip item and leave Open" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                            <ui:LogMessage DisplayName="Log business exception" sap2010:WorkflowViewState.IdRef="LogMessage_6" Level="Warn" Message="[&quot;[Business exception] WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot;: &quot; &amp; exception.Message]" />
+                            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke SendExceptionEmail" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_11" UnSafe="False" WorkflowFileName="SendExceptionEmail.xaml">
                               <ui:InvokeWorkflowFile.Arguments>
                                 <InArgument x:TypeArguments="x:String" x:Key="in_To">[in_NotifyEmail]</InArgument>
                                 <InArgument x:TypeArguments="x:String" x:Key="in_Subject">["[Business exception] " &amp; currentRow("WIID").ToString.Trim]</InArgument>
@@ -298,18 +298,18 @@
                           </Sequence>
                         </ActivityAction>
                       </Catch>
-                      <Catch x:TypeArguments="s:Exception">
+                      <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_4">
                         <ActivityAction x:TypeArguments="s:Exception">
                           <ActivityAction.Argument>
-                            <DelegateInArgument x:TypeArguments="s:Exception" Name="exception"/>
+                            <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
                           </ActivityAction.Argument>
-                          <Sequence DisplayName="System exception - Screenshot, notify, recover, and continue">
+                          <Sequence DisplayName="System exception - Screenshot, notify, recover, and continue" sap2010:WorkflowViewState.IdRef="Sequence_10">
                             <Sequence.Variables>
-                              <Variable x:TypeArguments="ui:Image" Name="imgException"/>
-                              <Variable x:TypeArguments="x:String" Name="strScreenshotPath"/>
+                              <Variable x:TypeArguments="ui:Image" Name="imgException" />
+                              <Variable x:TypeArguments="x:String" Name="strScreenshotPath" />
                             </Sequence.Variables>
-                            <ui:CreateDirectory ContinueOnError="True" Output="{x:Null}" DisplayName="Ensure Screenshots Folder Exists" Path="[Path.Combine(Environment.CurrentDirectory, &quot;Data&quot;, &quot;Screenshots&quot;)]"/>
-                            <Assign DisplayName="Build Exception Screenshot Path">
+                            <ui:CreateDirectory Output="{x:Null}" ContinueOnError="True" DisplayName="Ensure Screenshots Folder Exists" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[Path.Combine(Environment.CurrentDirectory, &quot;Data&quot;, &quot;Screenshots&quot;)]" />
+                            <Assign DisplayName="Build Exception Screenshot Path" sap2010:WorkflowViewState.IdRef="Assign_3">
                               <Assign.To>
                                 <OutArgument x:TypeArguments="x:String">[strScreenshotPath]</OutArgument>
                               </Assign.To>
@@ -317,33 +317,37 @@
                                 <InArgument x:TypeArguments="x:String">[Path.Combine(Environment.CurrentDirectory, "Data", "Screenshots", "SystemException_" &amp; currentRow("WIID").ToString.Trim &amp; "_" &amp; DateTime.Now.ToString("yyyyMMdd_HHmmss") &amp; ".png")]</InArgument>
                               </Assign.Value>
                             </Assign>
-                            <ui:TakeScreenshot ContinueOnError="True" DisplayName="Take Exception Screenshot" Screenshot="[imgException]" WaitBefore="{x:Null}">
+                            <ui:TakeScreenshot WaitBefore="{x:Null}" ContinueOnError="True" DisplayName="Take Exception Screenshot" sap2010:WorkflowViewState.IdRef="TakeScreenshot_1" Screenshot="[imgException]">
                               <ui:TakeScreenshot.Target>
-                                <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Selector="{x:Null}" WaitForReady="INTERACTIVE"/>
+                                <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Selector="{x:Null}" Id="7a626909-10f1-4685-a7ea-4649a43c322c" WaitForReady="INTERACTIVE">
+                                  <ui:Target.TimeoutMS>
+                                    <InArgument x:TypeArguments="x:Int32" />
+                                  </ui:Target.TimeoutMS>
+                                </ui:Target>
                               </ui:TakeScreenshot.Target>
                             </ui:TakeScreenshot>
-                            <ui:SaveImage ContinueOnError="True" DisplayName="Save Exception Screenshot" FileName="[strScreenshotPath]" Image="[imgException]"/>
-                            <ui:LogMessage DisplayName="Log system exception" Level="Error" Message="[&quot;[System exception] WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot;: &quot; &amp; exception.Message &amp; &quot; | Screenshot: &quot; &amp; strScreenshotPath]"/>
-                            <ui:InvokeWorkflowFile DisplayName="Invoke SendExceptionEmail" WorkflowFileName="SendExceptionEmail.xaml" UnSafe="False">
+                            <ui:SaveImage ContinueOnError="True" DisplayName="Save Exception Screenshot" FileName="[strScreenshotPath]" sap2010:WorkflowViewState.IdRef="SaveImage_1" Image="[imgException]" />
+                            <ui:LogMessage DisplayName="Log system exception" sap2010:WorkflowViewState.IdRef="LogMessage_7" Level="Error" Message="[&quot;[System exception] WIID &quot; &amp; currentRow(&quot;WIID&quot;).ToString.Trim &amp; &quot;: &quot; &amp; exception.Message &amp; &quot; | Screenshot: &quot; &amp; strScreenshotPath]" />
+                            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke SendExceptionEmail" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_12" UnSafe="False" WorkflowFileName="SendExceptionEmail.xaml">
                               <ui:InvokeWorkflowFile.Arguments>
                                 <InArgument x:TypeArguments="x:String" x:Key="in_To">[in_NotifyEmail]</InArgument>
                                 <InArgument x:TypeArguments="x:String" x:Key="in_Subject">["[System exception] " &amp; currentRow("WIID").ToString.Trim]</InArgument>
                                 <InArgument x:TypeArguments="x:String" x:Key="in_Body">[exception.Message &amp; Environment.NewLine &amp; "Tax ID: " &amp; taxId &amp; Environment.NewLine &amp; "Screenshot: " &amp; strScreenshotPath]</InArgument>
                               </ui:InvokeWorkflowFile.Arguments>
                             </ui:InvokeWorkflowFile>
-                            <uix:NApplicationCard xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" AttachMode="ByInstance" CloseMode="Never" DisplayName="ACME System 1 - Dashboard recovery" sap:VirtualizedContainerService.HintSize="1454.4,2543.2" sap2010:WorkflowViewState.IdRef="NApplicationCard_1" InteractionMode="DebuggerApi" OpenMode="IfNotOpen" ScopeGuid="a1b2c3d4-1111-2222-3333-444455556666" Version="V2">
+                            <uix:NApplicationCard AttachMode="ByInstance" CloseMode="Never" DisplayName="ACME System 1 - Dashboard recovery" HealingAgentBehavior="Job" sap:VirtualizedContainerService.HintSize="1454.4,2543.2" sap2010:WorkflowViewState.IdRef="NApplicationCard_1" InteractionMode="DebuggerApi" OpenMode="IfNotOpen" ScopeGuid="a1b2c3d4-1111-2222-3333-444455556666" Version="V2">
                               <uix:NApplicationCard.Body>
                                 <ActivityAction x:TypeArguments="x:Object">
                                   <ActivityAction.Argument>
-                                    <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData"/>
+                                    <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
                                   </ActivityAction.Argument>
                                   <Sequence DisplayName="Do" sap2010:WorkflowViewState.IdRef="ACME_System_1_-_Dashboard_recovery">
-                                    <uix:NGoToUrl DisplayName="Navigate to ACME screen" Url="[&quot;https://acme-test.uipath.com/&quot;]" Version="V4"/>
+                                    <uix:NGoToUrl DisplayName="Navigate to ACME screen" sap2010:WorkflowViewState.IdRef="NGoToUrl_1" Url="[&quot;https://acme-test.uipath.com/&quot;]" Version="V4" />
                                   </Sequence>
                                 </ActivityAction>
                               </uix:NApplicationCard.Body>
                               <uix:NApplicationCard.TargetApp>
-                                <uix:TargetApp Area="-9, -9, 1938, 1038" BrowserType="Chrome" IconBase64="iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAShSURBVFhHvdd7TFNXHAfw3wbr7NQ94hLnGImTbOJI/GeaZX9sYXMbM5mL8Q/3z2RGk4mbZhth5SVCebT1AmXjoZY9NAiCzJDoyPbHImAVevu6t71t54CWRxYqdEBFnCYE+C3nXm+53NBOsPWPb8gp9/T3yem55wGgYYZBw9wGDTP1iENqDgFoGAyljMS+0I567EIN6WegYYKhhtqGkG9GOGaJTfJJzAJCx9ecIIAp0DL8P9MueFsN3Pi+3Kv+jOwVRuyb1enPyDMKIW1Vlz9DS48dyOwYKYFSO0IxP9KTAoCIjltwT9vgDgM3DrlX/ZC9woh9szr9kGcUQtqqLj9o6THI7BgBxQkW4bgVQSsFFFvx3Wbv0VgDfnRObIkngCI5oMiKO1t9X0YLMDozv2lbras7tcVrkAIMzPirYQFpUQIg4vNxOgfCF0aEQ0Y81j16WQTozWPhAR/9sgBIrHPXKyknA2ob836rr1peSMzWn/4yQrHN+nSlk4srZQ6Svl0376bDwU6EKg7h624EHYsioMIcCA/YdXEBoCx33IUiG0K2Cbed7Q3IC4tJqHUj5JgQSmwIavuZ+wBI+uEGwpFrfNp8U+plA57RcyYosSPkmfHNxr4r8sJiNp3yzPLvtsaOz33HFUoAUNA5sieHDrzW5psKzYHTkebAIkAlZ5YAOuWFJYB58gwBrC53FskAkEMHYOzfucdEQL1jInYAhY4NATae9KCyxIZPUSwm1rmrREADNxllwGnPnAhQSkZgrd6J8K2JX4IVlIMSAU3u6ANCIyAFJNa5EQos/Ob2QrWrSAQ0RhuQFAbwEnk7CKDUjuu/XwHgWf0DA5b8CVYE+FgCWHXCYeF3rXwzbm/o65AXFpNc75nhAVp+r1c/FEC6Eq7VO91QbENQmXBHi/d3eWExiScXCq2udJY/FODt894Q4LPfhi/DNz0IWT34RlO/X15YTDzl5LdyyKaxmgkcFgEv1qwA8FbjAuCMZ/IQv5SSTSXfjL23Z16WF59H3Aq5NFmC+ddt6M7MBhGwvtq1fMB7LYsAoKxwIORahIcLrZh/7eb+cksgufnP4JacrhEVv1eUMghHruPrjX23hu7M8H0jjUBDJMCHku2YANr/nj4Mn14RzotkPmTTqKhwCu0sk3CGJEU+N2JwDj+QAhLJHCA/TZkdN1S7Cx9oBJYAwCftw3bI7EH4qlvoRHY+csAstCL5XKG24r4/RqjgHIIUAFoW4eh1fhJDKVMnApo9ywdA+8D09r1tA7+uoxy4hmIxXsdigp6bTr80eG743qxi+N4syAHvnO+/lVTjmt1s8GBqk1clAs5yETajCADY2zYA6ygHrKFYiNexkKDnIP3SIJDiYQCQVOOCzQYPpDZ5Q9vxKSYCIK3VFzqUxgrws2MiOSxgZ6tv1yMAwJPUUsfyAgvuvjhQduFGcGOVJZBSTi8ORQdSKulAis40yrcrl3jm/1LL/PMKRY/tjicTVG0NXUyEq1kZg3FaFldRDnxcyyIZpmjnCTL0GlZYO4TrIH81ExrkrkauS+T1IrpYRPxu2eW0nx8KDRPgo73/NxZZ/N2kZu9/PqMYP3lO0UYAAAAASUVORK5CYII=" InformativeScreenshot="89f10316389da4223bee42b300467f2e.jpg" Selector="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" Title="ACME System 1 - Dashboard recovery" Url="https://acme-test.uipath.com/" Version="V1"/>
+                                <uix:TargetApp Area="-9, -9, 1938, 1038" BrowserType="Chrome" IconBase64="iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAShSURBVFhHvdd7TFNXHAfw3wbr7NQ94hLnGImTbOJI/GeaZX9sYXMbM5mL8Q/3z2RGk4mbZhth5SVCebT1AmXjoZY9NAiCzJDoyPbHImAVevu6t71t54CWRxYqdEBFnCYE+C3nXm+53NBOsPWPb8gp9/T3yem55wGgYYZBw9wGDTP1iENqDgFoGAyljMS+0I567EIN6WegYYKhhtqGkG9GOGaJTfJJzAJCx9ecIIAp0DL8P9MueFsN3Pi+3Kv+jOwVRuyb1enPyDMKIW1Vlz9DS48dyOwYKYFSO0IxP9KTAoCIjltwT9vgDgM3DrlX/ZC9woh9szr9kGcUQtqqLj9o6THI7BgBxQkW4bgVQSsFFFvx3Wbv0VgDfnRObIkngCI5oMiKO1t9X0YLMDozv2lbras7tcVrkAIMzPirYQFpUQIg4vNxOgfCF0aEQ0Y81j16WQTozWPhAR/9sgBIrHPXKyknA2ob836rr1peSMzWn/4yQrHN+nSlk4srZQ6Svl0376bDwU6EKg7h624EHYsioMIcCA/YdXEBoCx33IUiG0K2Cbed7Q3IC4tJqHUj5JgQSmwIavuZ+wBI+uEGwpFrfNp8U+plA57RcyYosSPkmfHNxr4r8sJiNp3yzPLvtsaOz33HFUoAUNA5sieHDrzW5psKzYHTkebAIkAlZ5YAOuWFJYB58gwBrC53FskAkEMHYOzfucdEQL1jInYAhY4NATae9KCyxIZPUSwm1rmrREADNxllwGnPnAhQSkZgrd6J8K2JX4IVlIMSAU3u6ANCIyAFJNa5EQos/Ob2QrWrSAQ0RhuQFAbwEnk7CKDUjuu/XwHgWf0DA5b8CVYE+FgCWHXCYeF3rXwzbm/o65AXFpNc75nhAVp+r1c/FEC6Eq7VO91QbENQmXBHi/d3eWExiScXCq2udJY/FODt894Q4LPfhi/DNz0IWT34RlO/X15YTDzl5LdyyKaxmgkcFgEv1qwA8FbjAuCMZ/IQv5SSTSXfjL23Z16WF59H3Aq5NFmC+ddt6M7MBhGwvtq1fMB7LYsAoKxwIORahIcLrZh/7eb+cksgufnP4JacrhEVv1eUMghHruPrjX23hu7M8H0jjUBDJMCHku2YANr/nj4Mn14RzotkPmTTqKhwCu0sk3CGJEU+N2JwDj+QAhLJHCA/TZkdN1S7Cx9oBJYAwCftw3bI7EH4qlvoRHY+csAstCL5XKG24r4/RqjgHIIUAFoW4eh1fhJDKVMnApo9ywdA+8D09r1tA7+uoxy4hmIxXsdigp6bTr80eG743qxi+N4syAHvnO+/lVTjmt1s8GBqk1clAs5yETajCADY2zYA6ygHrKFYiNexkKDnIP3SIJDiYQCQVOOCzQYPpDZ5Q9vxKSYCIK3VFzqUxgrws2MiOSxgZ6tv1yMAwJPUUsfyAgvuvjhQduFGcGOVJZBSTi8ORQdSKulAis40yrcrl3jm/1LL/PMKRY/tjicTVG0NXUyEq1kZg3FaFldRDnxcyyIZpmjnCTL0GlZYO4TrIH81ExrkrkauS+T1IrpYRPxu2eW0nx8KDRPgo73/NxZZ/N2kZu9/PqMYP3lO0UYAAAAASUVORK5CYII=" InformativeScreenshot="89f10316389da4223bee42b300467f2e.jpg" Selector="&lt;html app='chrome.exe' title='ACME System 1*' /&gt;" Url="https://acme-test.uipath.com/" Version="V1" />
                               </uix:NApplicationCard.TargetApp>
                             </uix:NApplicationCard>
                           </Sequence>
@@ -351,7 +355,7 @@
                       </Catch>
                     </TryCatch.Catches>
                     <TryCatch.Finally>
-                      <Sequence DisplayName="Finish WI4 item"/>
+                      <Sequence DisplayName="Finish WI4 item" sap2010:WorkflowViewState.IdRef="Sequence_12" />
                     </TryCatch.Finally>
                   </TryCatch>
                 </Sequence>
@@ -364,7 +368,7 @@
         <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch`1_1">
           <ActivityAction x:TypeArguments="ui:BusinessRuleException">
             <ActivityAction.Argument>
-              <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception"/>
+              <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap:VirtualizedContainerService.HintSize="484.8,225.6" sap2010:WorkflowViewState.IdRef="Sequence_2">
               <sap:WorkflowViewStateService.ViewState>
@@ -380,21 +384,21 @@
                   </scg:Dictionary>
                 </sap:WorkflowViewStateService.ViewState>
               </ui:LogMessage>
-              <ui:InvokeWorkflowFile DisplayName="Invoke SendExceptionEmail" WorkflowFileName="SendExceptionEmail.xaml" UnSafe="False">
+              <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke SendExceptionEmail" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_13" UnSafe="False" WorkflowFileName="SendExceptionEmail.xaml">
                 <ui:InvokeWorkflowFile.Arguments>
                   <InArgument x:TypeArguments="x:String" x:Key="in_To">[in_NotifyEmail]</InArgument>
                   <InArgument x:TypeArguments="x:String" x:Key="in_Subject">["[Business exception] Main"]</InArgument>
                   <InArgument x:TypeArguments="x:String" x:Key="in_Body">[exception.Message]</InArgument>
                 </ui:InvokeWorkflowFile.Arguments>
               </ui:InvokeWorkflowFile>
-              <Throw DisplayName="Stop Main after notifying the operator" Exception="[exception]"/>
+              <Throw DisplayName="Stop Main after notifying the operator" Exception="[exception]" sap2010:WorkflowViewState.IdRef="Throw_3" />
             </Sequence>
           </ActivityAction>
         </Catch>
         <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
           <ActivityAction x:TypeArguments="s:Exception">
             <ActivityAction.Argument>
-              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception"/>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap:VirtualizedContainerService.HintSize="484.8,24.8" sap2010:WorkflowViewState.IdRef="Sequence_7">
               <sap:WorkflowViewStateService.ViewState>
@@ -403,15 +407,15 @@
                   <x:Boolean x:Key="IsPinned">True</x:Boolean>
                 </scg:Dictionary>
               </sap:WorkflowViewStateService.ViewState>
-              <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Error" Message="[&quot;[System exception] &quot; &amp; exception.Message]"/>
-              <ui:InvokeWorkflowFile DisplayName="Invoke SendExceptionEmail" WorkflowFileName="SendExceptionEmail.xaml" UnSafe="False">
+              <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Error" Message="[&quot;[System exception] &quot; &amp; exception.Message]" />
+              <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke SendExceptionEmail" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_14" UnSafe="False" WorkflowFileName="SendExceptionEmail.xaml">
                 <ui:InvokeWorkflowFile.Arguments>
                   <InArgument x:TypeArguments="x:String" x:Key="in_To">[in_NotifyEmail]</InArgument>
                   <InArgument x:TypeArguments="x:String" x:Key="in_Subject">["[System exception] Main"]</InArgument>
                   <InArgument x:TypeArguments="x:String" x:Key="in_Body">[exception.Message]</InArgument>
                 </ui:InvokeWorkflowFile.Arguments>
               </ui:InvokeWorkflowFile>
-              <Throw DisplayName="Stop Main after notifying the operator" Exception="[exception]"/>
+              <Throw DisplayName="Stop Main after notifying the operator" Exception="[exception]" sap2010:WorkflowViewState.IdRef="Throw_4" />
             </Sequence>
           </ActivityAction>
         </Catch>
@@ -425,7 +429,7 @@
           </sap:WorkflowViewStateService.ViewState>
           <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Logout - Invoke Workflow File (Logout.xaml)" sap:VirtualizedContainerService.HintSize="451.2,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5" UnSafe="False" WorkflowFileName="Logout.xaml">
             <ui:InvokeWorkflowFile.Arguments>
-              <scg:Dictionary x:TypeArguments="x:String, Argument"/>
+              <scg:Dictionary x:TypeArguments="x:String, Argument" />
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
         </Sequence>
